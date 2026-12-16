@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Framele – Custom Frame Preview</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#315b45">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+:root{--ink:#24332b;--muted:#66736b;--brand:#315b45;--bg:#f4f6f2;--line:#dce4dc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+.logo{font-size:24px;font-weight:800;letter-spacing:.3px}.tag{font-size:12px;color:var(--muted)}
+nav{display:flex;gap:8px}button,.tab{border:0;border-radius:10px;padding:11px 15px;background:var(--brand);color:#fff;font-weight:650;cursor:pointer}.secondary{background:#e8eee8;color:var(--ink)}button:disabled{opacity:.5;cursor:not-allowed}
+main{max-width:1100px;margin:24px auto;padding:0 16px}.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:18px;box-shadow:0 4px 18px #213b2910}
+h1{font-size:25px;margin:0 0 6px}h2{font-size:19px;margin:0 0 14px}p{color:var(--muted);margin:5px 0 14px}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.field{display:flex;flex-direction:column;gap:6px;flex:1;min-width:180px}label{font-size:13px;font-weight:700}input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink)}input[type=file]{padding:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}.design{border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;background:#fff}.design:hover{border-color:var(--brand)}.design img{width:100%;height:150px;object-fit:contain;background:#f2f3ef;border-radius:9px}.design strong{display:block;margin-top:8px}.price{color:var(--brand);font-weight:800}
+.previewWrap{max-width:760px;margin:auto}.canvas{width:100%;position:relative;background:#f1f1ec;border:1px solid #d7ddd5;border-radius:12px;overflow:hidden;min-height:220px;touch-action:none;user-select:none;-webkit-user-select:none}.canvas img.base{display:block;width:100%;height:auto}.slot{position:absolute;border:2px dashed #fff;background:#ffffff40;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#425448;font-size:12px;text-align:center;box-shadow:0 0 0 1px #344b3a55;cursor:pointer}.slot img{width:100%;height:100%;object-fit:cover}.hint{font-size:12px;color:var(--muted)}
+.hidden{display:none!important}.notice{background:#f0f5ef;border-radius:10px;padding:12px;color:#365641;font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.danger{background:#a23b35}.slotList{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}.slotItem{border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px}.slotItem button{padding:6px 9px;font-size:12px;margin-top:7px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+@media(max-width:600px){header{align-items:flex-start;flex-direction:column}nav{width:100%}nav button{flex:1}main{margin:15px auto}.panel{padding:15px}}
+</style>
+</head>
+<body>
+<header><div><div class="logo">Framele</div><div class="tag">Apki yaadein humare frame</div></div><nav><button id="shopTab">Customer Store</button><button id="adminTab" class="secondary">Admin Panel</button></nav></header>
+<main>
+<section id="shop">
+ <div class="panel"><h1>Apna favourite frame customize karein</h1><p>Catalogue se design choose karein, photos upload karein aur apna flat preview dekhein.</p><div id="catalogue" class="grid"></div><div id="emptyShop" class="notice hidden">Abhi catalogue mein design nahi hai. Admin Panel se pehla design add karein.</div></div>
+ <div id="customizer" class="panel hidden">
+  <div class="row" style="justify-content:space-between"><div><h2 id="selectedTitle">Your design</h2><div class="price" id="selectedPrice"></div></div><button class="secondary" id="backBtn">← Catalogue</button></div>
+  <p>Har photo slot ke liye image upload karein. Preview automatically update hoga.</p>
+  <div id="photoInputs" class="slotList"></div>
+  <div class="previewWrap" style="margin-top:18px"><div id="customerCanvas" class="canvas"></div></div>
+  <div class="panel" style="margin-top:16px">
+    <h2>Order details</h2>
+    <div class="row">
+      <div class="field"><label>Your name</label><input id="customerName" autocomplete="name" placeholder="Customer name" required></div>
+      <div class="field"><label>Mobile number</label><input id="customerPhone" type="tel" autocomplete="tel" placeholder="10-digit mobile number" required></div>
+    </div>
+    <div class="field" style="margin-top:10px"><label>Delivery address</label><input id="customerAddress" autocomplete="street-address" placeholder="Full delivery address"></div>
+    <div class="field" style="margin-top:10px"><label>Text / name to print on frame (if needed)</label><input id="printText" placeholder="Example: Happy Anniversary Rahul & Priya"></div>
+    <p class="hint">Ye text order ke saath save hoga. Is version mein preview ke andar text ki position edit nahi hoti.</p>
+    </div>
+    <div class="actions"><button id="orderBtn">Save order & WhatsApp</button><button class="secondary" id="downloadBtn">Preview download</button></div>
+  <p class="hint">Preview design placement dikhata hai. Final print se pehle photo crop/quality manually verify karein.</p>
+ </div>
+</section>
+<section id="admin" class="hidden">
+ <div class="panel"><h1>Admin Panel</h1><p>Yahan se apna catalogue manage karein. Design image upload karein, phir us image par photo slots draw karein.</p>
+ <div class="row"><div class="field"><label>Design name</label><input id="designName" placeholder="e.g. Couple Memories"></div><div class="field"><label>Price (₹)</label><input id="designPrice" type="number" min="0" placeholder="299"></div></div>
+ <div class="field" style="margin-top:12px"><label>Catalogue design / blank template image</label><input id="templateFile" type="file" accept="image/*"></div>
+ <div class="notice" style="margin-top:12px">Photo slots banane ke liye neeche template par mouse/touch se rectangle draw karein. Har rectangle customer ki ek photo ke liye jagah hogi. Template image mein photo ke liye blank spaces hona best rahega.</div>
+ <div id="editorWrap" class="previewWrap hidden" style="margin-top:15px"><div id="editorCanvas" class="canvas"></div><div class="hint">Mobile par image par ungli rakhkar drag karein aur photo ki jagah ka rectangle banayein. Har rectangle ek photo slot hai.</div><div id="adminSlots" class="slotList"></div></div>
+ <div class="actions"><button id="saveDesign" disabled>Save to Catalogue</button><button class="secondary" id="clearSlots">Clear slots</button></div>
+ </div>
+ <div class="panel"><h2>Existing catalogue</h2><div id="adminCatalogue" class="grid"></div><div id="emptyAdmin" class="hint">Aapke saved designs yahan dikhai denge.</div></div>
+</section>
+</main>
+<footer>Framele • Orders/photos save to Supabase; catalogue is currently saved in this browser only</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://jwefgjmwkzsbxliamdyy.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_9f2TePnyA1TRu01cVlz_kw_DS4ghLUB";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);
+let designs=JSON.parse(localStorage.getItem('framele_designs')||'[]');
+let customerPhotoFiles={};
+let templateData='', templateImage=null, slots=[], selected=null, customerPhotos={};
+function persist(){localStorage.setItem('framele_designs',JSON.stringify(designs));renderAll()}
+function show(tab){$('shop').classList.toggle('hidden',tab!=='shop');$('admin').classList.toggle('hidden',tab!=='admin');$('shopTab').classList.toggle('secondary',tab!=='shop');$('adminTab').classList.toggle('secondary',tab!=='admin')}
+$('shopTab').onclick=()=>show('shop');$('adminTab').onclick=()=>show('admin');
+function makeCard(d,admin=false){let el=document.createElement('div');el.className='design';el.innerHTML=`<img src="${d.image}"><strong>${esc(d.name)}</strong><div class="price">₹${Number(d.price||0)}</div><div class="hint">${d.slots.length} photo slots</div>${admin?'<button class="danger" style="margin-top:10px">Delete design</button>':''}`;if(admin){el.querySelector('button').onclick=e=>{e.stopPropagation();if(confirm('Delete this design?')){designs=designs.filter(x=>x.id!==d.id);persist()}}}else el.onclick=()=>openDesign(d);return el}
+function renderAll(){let c=$('catalogue'),a=$('adminCatalogue');c.innerHTML='';a.innerHTML='';designs.forEach(d=>{c.append(makeCard(d));a.append(makeCard(d,true))});$('emptyShop').classList.toggle('hidden',designs.length>0);$('emptyAdmin').classList.toggle('hidden',designs.length>0)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('templateFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{templateData=r.result;templateImage=new Image();templateImage.onload=()=>{slots=[];$('editorWrap').classList.remove('hidden');$('saveDesign').disabled=false;renderEditor()};templateImage.src=templateData};r.readAsDataURL(f)};
+function renderEditor(){let c=$('editorCanvas');c.innerHTML=`<img class="base" src="${templateData}">`;slots.forEach((s,i)=>{let d=document.createElement('div');d.className='slot';Object.assign(d.style,{left:s.x*100+'%',top:s.y*100+'%',width:s.w*100+'%',height:s.h*100+'%'});d.textContent='Photo '+(i+1);c.append(d)});let list=$('adminSlots');list.innerHTML='';slots.forEach((s,i)=>{let d=document.createElement('div');d.className='slotItem';d.innerHTML=`Photo slot ${i+1}<br><button class="danger">Remove</button>`;d.querySelector('button').onclick=()=>{slots.splice(i,1);renderEditor()};list.append(d)})}
+let drag=null;
+$('editorCanvas').addEventListener('pointerdown',e=>{if(!templateData)return;e.preventDefault();let r=e.currentTarget.getBoundingClientRect();drag={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};e.currentTarget.setPointerCapture(e.pointerId)});
+$('editorCanvas').addEventListener('pointerup',e=>{if(!drag)return;e.preventDefault();let r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;let s={x:Math.max(0,Math.min(drag.x,x)),y:Math.max(0,Math.min(drag.y,y)),w:Math.abs(x-drag.x),h:Math.abs(y-drag.y)};drag=null;if(s.w>.025&&s.h>.025){slots.push(s);renderEditor()}else{alert('Photo slot banane ke liye thoda bada rectangle drag karein.')}});$('editorCanvas').addEventListener('pointercancel',()=>{drag=null});
+$('clearSlots').onclick=()=>{slots=[];renderEditor()};
+$('saveDesign').onclick=()=>{let name=$('designName').value.trim(),price=$('designPrice').value;if(!name){alert('Pehle Design name likhein.');$('designName').focus();return}if(!templateData){alert('Pehle catalogue design ki image upload karein.');$('templateFile').focus();return}if(!slots.length){alert('Abhi koi photo slot nahi bana. Image par ungli rakhkar drag karein: jahan photo aani chahiye wahan rectangle banayein.');return}designs.push({id:Date.now(),name,price:Number(price||0),image:templateData,slots});persist();$('designName').value='';$('designPrice').value='';$('templateFile').value='';templateData='';slots=[];$('editorWrap').classList.add('hidden');$('saveDesign').disabled=true;alert('Design catalogue mein save ho gaya!')};
+function openDesign(d){selected=d;customerPhotos={};customerPhotoFiles={};$('selectedTitle').textContent=d.name;$('selectedPrice').textContent='₹'+d.price;$('customizer').classList.remove('hidden');$('catalogue').classList.add('hidden');$('emptyShop').classList.add('hidden');let p=$('photoInputs');p.innerHTML='';d.slots.forEach((s,i)=>{let box=document.createElement('div');box.className='slotItem';box.innerHTML=`<label>Photo ${i+1}</label><input type="file" accept="image/*">`;box.querySelector('input').onchange=e=>{let f=e.target.files[0];if(!f)return;customerPhotoFiles[i]=f;let rd=new FileReader();rd.onload=()=>{customerPhotos[i]=rd.result;renderCustomer()};rd.readAsDataURL(f)};p.append(box)});renderCustomer()}
+function renderCustomer(){let c=$('customerCanvas');c.innerHTML=`<img class="base" src="${selected.image}">`;selected.slots.forEach((s,i)=>{let box=document.createElement('div');box.className='slot';Object.assign(box.style,{left:s.x*100+'%',top:s.y*100+'%',width:s.w*100+'%',height:s.h*100+'%'});if(customerPhotos[i])box.innerHTML=`<img src="${customerPhotos[i]}">`;else box.textContent='Upload Photo '+(i+1);c.append(box)})}
+$('backBtn').onclick=()=>{$('customizer').classList.add('hidden');$('catalogue').classList.remove('hidden');renderAll()};
+$('orderBtn').onclick=async()=>{
+ if(!selected)return;
+ const name=$('customerName').value.trim(), phone=$('customerPhone').value.trim(), address=$('customerAddress').value.trim(), printText=$('printText').value.trim();
+ if(!name || !/^\\d{10}$/.test(phone)){alert('Please enter your name and a valid 10-digit mobile number.');return}
+ let missing=selected.slots.filter((s,i)=>!customerPhotos[i]).length;
+ if(missing){alert('Please sabhi '+selected.slots.length+' photo slots fill karein.');return}
+ const btn=$('orderBtn');btn.disabled=true;btn.textContent='Saving order...';
+ try{
+   const photoPaths=[];
+   for(let i=0;i<selected.slots.length;i++){
+     const f=customerPhotoFiles[i];
+     if(!f)throw new Error('Photo '+(i+1)+' missing.');
+     if(f.size>5*1024*1024)throw new Error('Har photo 5 MB se chhoti honi chahiye.');
+     const ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+     const path='orders/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'-'+(i+1)+'.'+ext;
+     const {error:uploadError}=await supabaseClient.storage.from('framele-uploads').upload(path,f,{contentType:f.type||'image/jpeg',upsert:false});
+     if(uploadError)throw uploadError;
+     photoPaths.push(path);
+   }
+   const orderId=crypto.randomUUID();
+   const orderData={id:orderId,customer_name:name,phone,address:address||null,design_id:null,custom_text:{print_text:printText,design_name:selected.name},photo_urls:photoPaths,preview_url:null,status:'New'};
+   const {error}=await supabaseClient.from('orders').insert(orderData);
+   if(error)throw error;
+   const msg=`Hello Framele! New order submitted. Order ID: ${orderId}. Name: ${name}. Mobile: ${phone}. Design: ${selected.name}. Price: ₹${selected.price}. Text: ${printText||'Not specified'}. Photos uploaded: ${photoPaths.length}. Please confirm my order.`;
+   window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
+   alert('Order database mein save ho gaya! WhatsApp par message bhejne ke liye Send dabayein.');
+ }catch(err){alert('Order save nahi hua: '+(err.message||'Please try again.'))}
+ finally{btn.disabled=false;btn.textContent='Save order & WhatsApp'}
+};
+$('downloadBtn').onclick=async()=>{let c=$('customerCanvas'),rect=c.getBoundingClientRect(),scale=2,canvas=document.createElement('canvas');canvas.width=rect.width*scale;canvas.height=rect.height*scale;let ctx=canvas.getContext('2d');let base=await loadImg(selected.image);ctx.drawImage(base,0,0,canvas.width,canvas.height);for(let i=0;i<selected.slots.length;i++){let s=selected.slots[i];if(!customerPhotos[i])continue;let im=await loadImg(customerPhotos[i]);let x=s.x*canvas.width,y=s.y*canvas.height,w=s.w*canvas.width,h=s.h*canvas.height;ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();let ratio=Math.max(w/im.width,h/im.height),iw=im.width*ratio,ih=im.height*ratio;ctx.drawImage(im,x+(w-iw)/2,y+(h-ih)/2,iw,ih);ctx.restore()}let link=document.createElement('a');link.download='framele-preview.png';link.href=canvas.toDataURL('image/png');link.click()};
+function loadImg(src){return new Promise((res,rej)=>{let i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
+renderAll();show('shop');
+if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{})); }
+</script>
+</body></html>
